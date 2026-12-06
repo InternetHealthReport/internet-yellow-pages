@@ -152,6 +152,22 @@ We also use the [AS2Biz dataset](https://github.com/InetIntel/Dataset-AS2Biz).
 Use of this data is authorized under their [Acceptable Use
 Agreement](https://raw.githubusercontent.com/InetIntel/Dataset-AS2Biz/main/LICENSE).
 
+## Internet Security & Society at Georgia Tech
+
+We use the [Prefix2Org dataset](https://github.com/ISS-GT/Prefix2Org) from the
+[Internet Security & Society lab at Georgia Tech](https://github.com/ISS-GT).
+
+> D. Gouda, A. Dainotti, C. Testart, "Prefix2Org: Mapping BGP Prefixes to
+> Organizations", Internet Security & Society at Georgia Tech,
+> https://github.com/ISS-GT/Prefix2Org
+
+> D. Gouda, A. Dainotti, C. Testart, "Prefix2Org: Mapping Internet Prefixes to
+> Organizations," Proceedings of the 2025 ACM Internet Measurement Conference (IMC
+> '25), 2025. https://doi.org/10.1145/3730567.3764485
+
+Use of this data is authorized under their [Acceptable Use
+Agreement](https://raw.githubusercontent.com/ISS-GT/Prefix2Org/main/LICENSE).
+
 ## Internet Assigned Numbers Authority (IANA)
 
 We use multiple authoritative registries published by the

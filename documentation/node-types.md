@@ -38,3 +38,4 @@
 | RPKIPrefix              | An IP prefix registered in RPKI, uniquely identified with the **prefix** property. This is a subtype of Prefix.                                                                                                   |
 | Tag                     | The output of a classification. A tag can be the result of a manual or automated classification. Uniquely identified by the **label** property.|
 | URL                     | The full URL for an Internet resource, uniquely identified by the **url** property.                                               |
+| WhoisPrefix             | An IP prefix registered in a Whois database, uniquely identified with the **prefix** property. This is a subtype of Prefix. |
