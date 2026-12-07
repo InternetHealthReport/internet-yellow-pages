@@ -29,7 +29,6 @@ LFS_URL = 'https://media.githubusercontent.com/media/{repo}/{branch}/{path}'
 MISSING = 'NONE'
 
 COLUMNS = [
-    'prefix',
     'RIR',
     'Direct Owner (DO)',
     'DO Prefix',
@@ -114,7 +113,6 @@ class Crawler(BaseCrawler):
             return True
 
         for (
-            prefix,
             rir,
             do_org,
             do_prefix,
@@ -127,9 +125,6 @@ class Crawler(BaseCrawler):
             # Cluster IDs are computed for direct owners.
             if add_whois_entry(do_prefix, do_org, 'direct_owner', do_allocation_type, rir):
                 cluster_orgs[cluster_id].add(do_org)
-                # The prefix itself is managed by the direct owner of its covering DO
-                # prefix.
-                add_whois_entry(prefix, do_org, 'direct_owner', do_allocation_type, rir)
             for dc_org, dc_prefix, dc_allocation_type in zip(
                 dc_orgs, dc_prefixes, dc_allocation_types
             ):

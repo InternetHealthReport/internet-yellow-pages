@@ -14,16 +14,16 @@ The dataset is published monthly. The crawler imports the latest snapshot.
 
 #### Whois prefixes
 
-The prefixes of this dataset are derived from Whois, so they are neither BGP prefixes
-nor RIR prefixes and are represented by `WhoisPrefix` nodes. Each prefix, as well as its
-Direct Owner prefix, is connected to the Direct Owner. Delegated Customer prefixes are
-connected to the corresponding Delegated Customer. The `role` property of the
+The Direct Owner and Delegated Customer prefixes of this dataset are derived from
+Whois, so they are neither BGP prefixes nor RIR prefixes and are represented by
+`WhoisPrefix` nodes. The routed prefix of each entry is a BGP prefix and is not
+imported. Direct Owner prefixes are connected to the Direct Owner, Delegated Customer
+prefixes to the corresponding Delegated Customer. The `role` property of the
 `MANAGED_BY` relationship distinguishes Direct Owners (`direct_owner`) from Delegated
 Customers (`delegated_customer`). `allocation_type` is the Whois allocation type of the
 Direct Owner / Delegated Customer prefix and `rir` the RIR the prefix belongs to.
 
 ```cypher
-(:WhoisPrefix {prefix: '2803:57c0:16::/48'})-[:MANAGED_BY {role: 'direct_owner', allocation_type: 'ALLOCATED', rir: 'LACNIC'}]->(:Organization {name: 'JOFFRE NAVARRO'})
 (:WhoisPrefix {prefix: '2803:57c0::/32'})-[:MANAGED_BY {role: 'direct_owner', allocation_type: 'ALLOCATED', rir: 'LACNIC'}]->(:Organization {name: 'JOFFRE NAVARRO'})
 (:WhoisPrefix {prefix: '2803:57c0::/33'})-[:MANAGED_BY {role: 'delegated_customer', allocation_type: 'REALLOCATED', rir: 'LACNIC'}]->(:Organization {name: 'I-NET SOLUTIONS S.A.S.'})
 ```
