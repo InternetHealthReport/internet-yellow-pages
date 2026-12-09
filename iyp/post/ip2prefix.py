@@ -58,18 +58,17 @@ class PostProcess(BasePostProcess):
         # Get all IP nodes
         ip_id = self.iyp.batch_get_nodes_by_single_prop('IP', 'ip', batch_size=100000)
 
-        # Compute links for IPs
-        links = list()
-        for ip, ip_qid in ip_id.items():
-            for rtree in rtrees.values():
-                rnode = rtree.search_best(ip)
-                if rnode:
-                    src = ip_qid
-                    dst = rnode.data['id']
-                    links.append({'src_id': src, 'dst_id': dst, 'props': [self.reference]})
+        # Lazily compute links for IPs
+        links = (
+            {'src_id': ip_qid, 'dst_id': rnode.data['id']}
+            for ip, ip_qid in ip_id.items()
+            for rtree in rtrees.values()
+            if (rnode := rtree.search_best(ip))
+        )
 
         # push IP to prefix links to IYP
-        self.iyp.batch_add_links('PART_OF', links)
+        # self.iyp.batch_add_links('PART_OF', links)
+        self.iyp.batch_add_links_shared_props('PART_OF', links, self.reference)
 
         # Compute links sub-prefix and covering prefix
         for prefix_label0, rtree0 in rtrees.items():
@@ -84,7 +83,7 @@ class PostProcess(BasePostProcess):
                     covering = None
                     if prefix_label0 == prefix_label1:
                         # If same node types then find a larger prefix
-                        covering = rtree1.search_best(f'{rnode.network}/{rnode.prefixlen - 1}')
+                        covering = rnode.parent
                     else:
                         # Else it can be the same prefix
                         covering = rtree1.search_best(rnode.prefix)
