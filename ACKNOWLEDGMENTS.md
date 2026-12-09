@@ -152,10 +152,10 @@ We also use the [AS2Biz dataset](https://github.com/InetIntel/Dataset-AS2Biz).
 Use of this data is authorized under their [Acceptable Use
 Agreement](https://raw.githubusercontent.com/InetIntel/Dataset-AS2Biz/main/LICENSE).
 
-## Internet Security & Society at Georgia Tech
+## Internet Security and Society Lab
 
 We use the [Prefix2Org dataset](https://github.com/ISS-GT/Prefix2Org) from the
-[Internet Security & Society lab at Georgia Tech](https://github.com/ISS-GT).
+[Internet Security and Society Lab](https://github.com/ISS-GT) at Georgia Tech.
 
 > D. Gouda, A. Dainotti, C. Testart, "Prefix2Org: Mapping BGP Prefixes to
 > Organizations", Internet Security & Society at Georgia Tech,

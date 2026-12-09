@@ -14,9 +14,9 @@ from github import Github
 
 from iyp import BaseCrawler, DataNotAvailableError
 
-ORG = 'Internet Security & Society at Georgia Tech'
+ORG = 'Internet Security and Society Lab'
 URL = 'https://github.com/ISS-GT/Prefix2Org'
-NAME = 'issgt.prefix2org'
+NAME = 'iss.prefix2org'
 
 GITHUB_REPO = 'ISS-GT/Prefix2Org'
 DATA_DIR = 'data'

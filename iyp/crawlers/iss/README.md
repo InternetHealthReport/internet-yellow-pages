@@ -1,4 +1,4 @@
-# Internet Security & Society at Georgia Tech -- https://github.com/ISS-GT
+# Internet Security and Society Lab (ISS) -- https://github.com/ISS-GT
 
 ## `prefix2org.py`
 
