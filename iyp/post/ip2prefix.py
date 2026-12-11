@@ -67,7 +67,6 @@ class PostProcess(BasePostProcess):
         )
 
         # push IP to prefix links to IYP
-        # self.iyp.batch_add_links('PART_OF', links)
         self.iyp.batch_add_links_shared_props('PART_OF', links, self.reference)
 
         # Compute links sub-prefix and covering prefix
