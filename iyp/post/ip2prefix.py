@@ -90,10 +90,10 @@ class PostProcess(BasePostProcess):
                     if covering:
                         src = rnode.data['id']
                         dst = covering.data['id']
-                        links.append({'src_id': src, 'dst_id': dst, 'props': [self.reference]})
+                        links.append({'src_id': src, 'dst_id': dst})
 
             # push sub-prefix to covering-prefix links
-            self.iyp.batch_add_links('PART_OF', links)
+            self.iyp.batch_add_links_shared_props('PART_OF', links, self.reference)
 
     def unit_test(self):
         raise NotImplementedError()
