@@ -556,9 +556,30 @@ class IYP(object):
         else:
             return None
 
+    def batch_add_links_shared_props(self, type, links, props_dict):
+        """Create links of the given type in batches, all with the same properties
+        (this is faster than batch_add_links).
+        The links parameter is an iterable of {"src_id":int, "dst_id":int}.
+        The dictionary prop_dict should at least contain a 'source', 'point in time',
+        and 'reference URL'. Keys in this dictionary should contain no space.
+
+        Notice: this method commit changes to neo4j
+        """
+
+        self.__create_range_index(type, 'reference_name', on_relationship=True)
+        props = format_properties(props_dict)
+        query = f"""UNWIND $batch AS link
+            MATCH (x), (y)
+            WHERE elementId(x) = link.src_id AND elementId(y) = link.dst_id
+            CREATE (x)-[l:{type}]->(y)
+            SET l += $props"""
+        for batch in itertools.batched(links, BATCH_SIZE):
+            self.tx.run(query, batch=batch, props=props).consume()
+            self.commit()
+
     def batch_add_links(self, type, links, action='create'):
         """Create links of the given type in batches (this is faster than add_links).
-        The links parameter is a list of {"src_id":int, "dst_id":int, "props":[dict].
+        The links parameter is an iterable of {"src_id":int, "dst_id":int, "props":[dict]}.
         The dictionary prop_dict should at least contain a 'source', 'point in time',
         and 'reference URL'. Keys in this dictionary should contain no space. To merge
         links with existing ones set action='merge'.
