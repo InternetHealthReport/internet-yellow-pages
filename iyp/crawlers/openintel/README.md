@@ -75,6 +75,12 @@ MATCH (:HostName {name: 'www.youtube.com'})-[:ALIAS_OF*0.. {reference_name: 'ope
 RETURN DISTINCT ip.ip
 ```
 
+The DNS Graph crawlers also add a `ttl` property to RESOLVES_TO and MANAGED_BY
+relationships, and a `glue` property to RESOLVES_TO that indicates if the record was
+seen as glue. Records that only differ in their TTL are merged into one relationship with
+the largest TTL, so a host name / IP pair has at most one glue and one non-glue
+relationship.
+
 **Authoritative name servers managing domains:**
 
 ```Cypher

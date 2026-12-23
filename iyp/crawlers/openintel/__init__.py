@@ -560,38 +560,41 @@ class DnsgraphCrawler(BaseCrawler):
         self.pandas_df_list.append(pd.read_json(f'{base_url}/connections.json.gz', lines=True))
         logging.info(f'Read {len(self.pandas_df_list[-1])} rows')
 
-    @staticmethod
-    def row_generator(data: dict):
-        for k, v in data.items():
-            for r in v:
-                yield (*k, r)
-
     def get_unique_dataframe(self):
         # The data frames contain a dict in the 'properties' row, which prevents us from
         # using drop_duplicates(), so we need to do our own deduplication instead.
-        # There can be identical relationships with different properties, so we need to
-        # keep a list.
-        unique = defaultdict(list)
+        # Two rows describe the same relationship if they connect the same nodes and
+        # all properties except the TTL are equal. The TTL is excluded since the same
+        # record is frequently observed with different (e.g., cached) TTL values, which
+        # would result in many near-identical relationships. We keep the maximum TTL.
+        # There can still be multiple relationships between the same nodes if the other
+        # properties differ (e.g., glue and non-glue A records).
+        unique = dict()
         total_rows = 0
         for r in pd.concat(self.pandas_df_list).itertuples(index=False):
             total_rows += 1
-            k = (r.from_nodeType, r.from_nodeKey, r.to_nodeType, r.to_nodeKey, r.relation_name)
-            v = r.properties
+            props = r.properties
             # Add source property here to save work later.
             if r.relation_name == 'RESOLVES_TO':
-                source = 'AAAA' if ':' in r.to_nodeKey else 'A'
-                v['source'] = source
-            if k in unique:
-                for existing_v in unique[k]:
-                    # Equality works on dictionaries.
-                    if existing_v == v:
-                        break
-                else:
-                    unique[k].append(v)
-            else:
-                unique[k].append(v)
+                props['source'] = 'AAAA' if ':' in r.to_nodeKey else 'A'
+            k = (
+                r.from_nodeType,
+                r.from_nodeKey,
+                r.to_nodeType,
+                r.to_nodeKey,
+                r.relation_name,
+                tuple(sorted((name, value) for name, value in props.items() if name != 'ttl')),
+            )
+            if k not in unique:
+                unique[k] = props
+                continue
+            ttl = props.get('ttl')
+            if ttl is not None:
+                existing_ttl = unique[k].get('ttl')
+                if existing_ttl is None or ttl > existing_ttl:
+                    unique[k]['ttl'] = ttl
         reconstructed_df = pd.DataFrame(
-            self.row_generator(unique),
+            ((*k[:5], props) for k, props in unique.items()),
             columns=[
                 'from_nodeType',
                 'from_nodeKey',
