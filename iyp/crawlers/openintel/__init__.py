@@ -504,16 +504,6 @@ class DnsgraphCrawler(BaseCrawler):
             return IPv6Address(address).compressed
         return address
 
-    @staticmethod
-    def recurse_cnames(source: str, cnames: dict, ips: set, state: dict, processed_cnames: set):
-        for target in cnames[source]:
-            if target in processed_cnames:
-                # Prevent infinite recursion due to CNAME loops.
-                continue
-            processed_cnames.add(target)
-            state[target].update(ips)
-            DnsgraphCrawler.recurse_cnames(target, cnames, ips, state, processed_cnames)
-
     def get_connections(self, dataset: str):
         logging.info(f'Fetching dataset "{dataset}"')
         if dataset == 'crux':
@@ -685,35 +675,6 @@ class DnsgraphCrawler(BaseCrawler):
             'IP', 'ip', unique_ips, all=False, batch_size=100000
         )
 
-        resolves_to = defaultdict(set)
-        cnames = defaultdict(set)
-        normal_resolve_to_links = 0
-
-        logging.info('Computing CNAME RESOLVES_TO relationships...')
-        # Create reverse map of CNAMES.
-        for connection in connections[connections['relation_name'] == 'ALIAS_OF'].itertuples():
-            cnames[connection.to_nodeKey].add(connection.from_nodeKey)
-        # Create forward map of A/AAAA records.
-        for connection in connections[connections['relation_name'] == 'RESOLVES_TO'].itertuples():
-            resolves_to[connection.from_nodeKey].add(connection.to_nodeKey)
-            normal_resolve_to_links += 1
-
-        # Start at the A/AAAA records and work backwards up to all CNAMES potentially
-        # pointing to it.
-        cname_resolves = defaultdict(set)
-        cname_resolves_to_links = dict()
-        for name, ips in resolves_to.items():
-            self.recurse_cnames(name, cnames, ips, cname_resolves, {name})
-        for hostname, ips in cname_resolves.items():
-            host_qid = hosts_id[hostname]
-            for ip in ips:
-                cname_resolves_to_links[(host_qid, ips_id[ip])] = {'source': 'CNAME'}
-
-        logging.info(
-            f'Calculated {normal_resolve_to_links} A/AAAA and '
-            f'{len(cname_resolves_to_links)} CNAME RESOLVES_TO links'
-        )
-
         # Push all links to IYP
         self.iyp.batch_add_links(
             'PARENT', self.link_generator(connections, 'PARENT', domains_id, domains_id)
@@ -730,7 +691,6 @@ class DnsgraphCrawler(BaseCrawler):
         self.iyp.batch_add_links(
             'RESOLVES_TO', self.link_generator(connections, 'RESOLVES_TO', hosts_id, ips_id)
         )
-        self.iyp.batch_add_links('RESOLVES_TO', super().link_generator(cname_resolves_to_links))
 
         # Push the Authoritative NS Label
         ns_id = set()

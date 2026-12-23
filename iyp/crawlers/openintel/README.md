@@ -63,6 +63,18 @@ Note that the `source` property is `A` this time, indicating an A record. **WARN
 `source` property is only present for the OpenINTEL crawlers so including it in the
 query will ignore other datasets.**
 
+The `CNAME` source is only available for the toplist and infrastructure crawlers, whose
+data contains the queried name and thus allows us to attribute the resolved IPs to the
+start of a CNAME chain. The DNS Dependency Graph data does not contain this information,
+so the DNS Graph crawlers only create RESOLVES_TO relationships for direct A/AAAA records
+(`source` is `A` or `AAAA`). To get the IPs of an aliased host name from this dataset,
+follow the ALIAS_OF relationships:
+
+```Cypher
+MATCH (:HostName {name: 'www.youtube.com'})-[:ALIAS_OF*0.. {reference_name: 'openintel.dnsgraph'}]->(:HostName)-[:RESOLVES_TO {reference_name: 'openintel.dnsgraph'}]->(ip:IP)
+RETURN DISTINCT ip.ip
+```
+
 **Authoritative name servers managing domains:**
 
 ```Cypher
